@@ -33,7 +33,7 @@ fun AppHeader() {
             contentDescription = "Logo RIETI",
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .height(150.dp)
+                .height(220.dp)
                 .padding(bottom = 8.dp)
         )
 

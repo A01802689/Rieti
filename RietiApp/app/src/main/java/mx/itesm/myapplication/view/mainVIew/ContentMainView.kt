@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import mx.itesm.myapplication.data.network.SesionUsuario
 import mx.itesm.myapplication.viewModel.ReporteUiState
 import mx.itesm.myapplication.viewModel.ReportesUiState
 
@@ -79,9 +80,12 @@ fun ContentMainView(
             }
 
             reportes.isEmpty() -> Box(modifier.fillMaxSize().padding(24.dp), Alignment.Center) {
+                val nombreUsuario = SesionUsuario.usuario?.nombre
+                val saludo = if (!nombreUsuario.isNullOrBlank()) "¡Hola, $nombreUsuario!\n\n" else ""
                 Text(
-                    "Aún no ha realizado ningún reporte con seguimiento.\nLos reportes que haga aparecerán aquí",
-                    textAlign = TextAlign.Center
+                    "${saludo}Aún no has realizado ningún reporte con seguimiento.\nLos reportes que hagas aparecerán aquí",
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
 
