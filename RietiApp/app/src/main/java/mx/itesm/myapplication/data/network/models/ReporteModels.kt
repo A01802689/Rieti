@@ -37,12 +37,12 @@ enum class RangoEdad(val etiqueta: String) {
 enum class Actividad(val etiqueta: String) {
     VENTA_AMBULANTE("Venta ambulante"),
     LIMPIEZA_PARABRISAS("Limpieza de parabrisas"),
-    MENDICIDAD("Mendicidad Forzada"),
+    MENDICIDAD("Mendicidad"),
     CARGA_DESCARGA("Carga y descarga"),
     TRABAJO_EN_COMERCIO("Trabajo en comercio"),
     CAMPO("Campo"),
     CONSTRUCCION("Construcción"),
-    TRABAJO_DOMESTICO("Trabajo Doméstico"),
+    TRABAJO_DOMESTICO("Trabajo doméstico"),
     RECOLECCION_RESIDUOS("Recolección de residuos"),
     OTRA_ACTIVIDAD("Otra actividad"),
     NO_SE("No sé")
