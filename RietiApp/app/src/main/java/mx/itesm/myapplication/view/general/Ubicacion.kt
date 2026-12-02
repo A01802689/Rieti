@@ -1,10 +1,14 @@
 package mx.itesm.myapplication.view.general
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -53,6 +57,7 @@ import mx.itesm.myapplication.viewModel.MunicipiosUiState
  * @param onDireccionSugerida Se llama con la dirección obtenida del punto, o `null` si no se pudo obtener
  * @param modifier [Modifier] aplicado al contenedor raíz ([Column]) de la pantalla
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Ubicacion(
     municipio: String,
@@ -69,6 +74,7 @@ fun Ubicacion(
     onDireccionSugerida: (DireccionSugerida?) -> Unit,
     modifier: Modifier = Modifier
 ){
+    val tecladoVisible = WindowInsets.isImeVisible
     val opciones = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -89,21 +95,26 @@ fun Ubicacion(
     Column(
         modifier = modifier
     ) {
-        Text(text = "¿Dónde viste la situación?")
-        Spacer(modifier = Modifier.height(10.dp))
+        // Con el teclado abierto se oculta lo de arriba (mapa y botón) para que los campos queden visibles
+        AnimatedVisibility(visible = !tecladoVisible) {
+            Column {
+                Text(text = "¿Dónde viste la situación?")
+                Spacer(modifier = Modifier.height(10.dp))
 
-        BotonUbicacionActual(onUbicacion = alElegirPunto)
-        Spacer(Modifier.height(10.dp))
-        MapaInteractivo(latitud = latitud, longitud = longitud, onUbicacionSeleccionada = alElegirPunto)
-        if (buscando) Text("Buscando dirección…", style = MaterialTheme.typography.bodySmall)
-        Spacer(modifier = Modifier.height(5.dp))
-        Text(
-            text = if (latitud != null && longitud != null)
-            "Ubicación seleccionada: %.5f, %.5f".format(latitud, longitud)
-                    else
-                        "Toca el mapa para marcar el lugar",
-            style = MaterialTheme.typography.bodySmall,
-            )
+                BotonUbicacionActual(onUbicacion = alElegirPunto)
+                Spacer(Modifier.height(10.dp))
+                MapaInteractivo(latitud = latitud, longitud = longitud, onUbicacionSeleccionada = alElegirPunto)
+                if (buscando) Text("Buscando dirección…", style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.height(5.dp))
+                Text(
+                    text = if (latitud != null && longitud != null)
+                    "Ubicación seleccionada: %.5f, %.5f".format(latitud, longitud)
+                            else
+                                "Toca el mapa para marcar el lugar",
+                    style = MaterialTheme.typography.bodySmall,
+                    )
+            }
+        }
         Spacer(modifier = Modifier.height(15.dp))
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
