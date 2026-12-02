@@ -2,6 +2,7 @@ package mx.itesm.myapplication.view
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,11 +11,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import mx.itesm.myapplication.view.mainVIew.MainView
 import mx.itesm.myapplication.view.anonimo.AnonimoEnviar
 import mx.itesm.myapplication.view.anonimo.AnonimoFormulario
 import mx.itesm.myapplication.view.anonimo.AnonimoUbicacion
+import mx.itesm.myapplication.view.ayuda.AcercaDeScreen
+import mx.itesm.myapplication.view.ayuda.AyudaScreen
 import mx.itesm.myapplication.view.seguimiento.ReporteSeguimiento
 import mx.itesm.myapplication.view.seguimiento.SeguimientoEnviar
 import mx.itesm.myapplication.view.seguimiento.SeguimientoFormulario
@@ -25,6 +29,12 @@ import mx.itesm.myapplication.viewModel.ReporteViewModel
 private const val FLUJO_ANONIMO = "flujo_anonimo"
 /** Ruta del grafo anidado del flujo de reporte con seguimiento */
 private const val FLUJO_SEGUIMIENTO = "flujo_seguimiento"
+/**
+ * Interruptor del bloqueo de capturas de pantalla en el flujo de reporte anónimo
+ *
+ * Ponlo en `false` solo mientras desarrollas, si necesitas tomar capturas de esas pantallas
+ */
+private const val BLOQUEAR_CAPTURAS = true
 
 /**
  * Obtiene el [ReporteViewModel] de un flujo de reporte, compartido por todas sus pantallas
@@ -54,6 +64,11 @@ private fun NavBackStackEntry.reporteViewModel(
  */
 @Composable
 fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+    // En el flujo anónimo se bloquean las capturas y la miniatura de las apps recientes
+    val entradaActual by navController.currentBackStackEntryAsState()
+    val enFlujoAnonimo = entradaActual?.destination?.parent?.route == FLUJO_ANONIMO
+    PantallaSegura(activo = BLOQUEAR_CAPTURAS && enFlujoAnonimo)
+
     NavHost(
         navController = navController,
         startDestination = Pantalla.RUTA_LOGIN,
@@ -67,6 +82,12 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
         }
         composable(Pantalla.RUTA_MAIN) {
             MainView(navController, modifier)
+        }
+        composable(Pantalla.RUTA_AYUDA) {
+            AyudaScreen(navController)
+        }
+        composable(Pantalla.RUTA_ACERCA) {
+            AcercaDeScreen(navController)
         }
         // Flujo anónimo
         navigation(startDestination = Pantalla.RUTA_ANONIMOUBICACION, route = FLUJO_ANONIMO) {

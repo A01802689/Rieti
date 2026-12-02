@@ -10,6 +10,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import mx.itesm.myapplication.BuildConfig
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -161,6 +162,8 @@ private suspend fun intentarSubida(url: String, bytes: ByteArray): ResultadoSubi
  * @return `true` si S3 aceptó la imagen
  */
 suspend fun subirImagen(url: String, bytes: ByteArray, intentos: Int = 3): Boolean {
+    // En el modo demostración (solo depuración) no hay almacenamiento real: se da por subida
+    if (BuildConfig.DEBUG && url.startsWith("demo://")) return true
     repeat(intentos) { n ->
         when (intentarSubida(url, bytes)) {
             ResultadoSubida.Ok -> return true

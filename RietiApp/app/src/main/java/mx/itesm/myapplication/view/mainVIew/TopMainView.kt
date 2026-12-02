@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,8 +41,8 @@ import mx.itesm.myapplication.viewModel.AuthViewModel
 /**
  * Barra superior de la pantalla principal
  *
- * Muestra el logotipo de SIPINNA junto con los títulos de la pantalla y el botón para cerrar sesión,
- * que además regresa al login
+ * Muestra el logotipo de SIPINNA junto con los títulos de la pantalla, el botón de ayuda y el botón
+ * para cerrar sesión, que además regresa al login
  *
  * @param navController Controlador de navegación para ir al login al cerrar sesión
  * @param modifier [Modifier] opcional para personalizar el diseño
@@ -84,19 +85,28 @@ fun TopMainView(navController: NavController, modifier: Modifier = Modifier) {
             }
         }
 
-        IconButton(
-            onClick = {
-                authVm.logout()
-                navController.navigate(Pantalla.Login.ruta) {
-                    popUpTo(0) { inclusive = true }
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { navController.navigate(Pantalla.Ayuda.ruta) }) {
+                Icon(
+                    Icons.Filled.Info,
+                    contentDescription = "Ayuda",
+                    tint = Color.White
+                )
             }
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.Logout,
-                contentDescription = "Cerrar sesión",
-                tint = Color.White
-            )
+            IconButton(
+                onClick = {
+                    authVm.logout()
+                    navController.navigate(Pantalla.Login.ruta) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Logout,
+                    contentDescription = "Cerrar sesión",
+                    tint = Color.White
+                )
+            }
         }
     }
 }

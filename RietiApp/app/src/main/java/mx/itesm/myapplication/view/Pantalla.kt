@@ -16,7 +16,7 @@ sealed class Pantalla(
         var listaPantallas = listOf(
             Login, Register, MainView, ReporteSeguimiento,
             SeguimientoUbicacion, SeguimientoEnviar, SeguimientoFormulario,
-            AnonimoUbicacion, AnonimoEnviar, AnonimoFormulario, ReportView2, ReportView3
+            AnonimoUbicacion, AnonimoEnviar, AnonimoFormulario, ReportView2, ReportView3, Ayuda, AcercaDe
         )
 
         /** Ruta de inicio de sesión */
@@ -27,6 +27,12 @@ sealed class Pantalla(
 
         /** Ruta de la pantalla principal / dashboard */
         const val RUTA_MAIN = "main-view"
+
+        /** Ruta de la pantalla de ayuda */
+        const val RUTA_AYUDA = "ayuda"
+
+        /** Ruta de la pantalla Acerca de la app y privacidad */
+        const val RUTA_ACERCA = "acerca"
 
         /** Ruta de la pantalla de tipo de reporte de seguimiento */
         const val RUTA_SEGUIMIENTO = "Seguimiento"
@@ -64,6 +70,12 @@ sealed class Pantalla(
 
     /** Pantalla menú principal */
     data object MainView: Pantalla(RUTA_MAIN, "Menú Principal")
+
+    /** Pantalla de ayuda: teléfonos de emergencia, orientación y preguntas frecuentes */
+    data object Ayuda : Pantalla(RUTA_AYUDA, "Ayuda")
+
+    /** Pantalla Acerca de la app: versión, datos que usa la app y privacidad */
+    data object AcercaDe : Pantalla(RUTA_ACERCA, "Acerca de la app")
 
     /** Pantalla inicial de reporte de seguimiento */
     data object ReporteSeguimiento : Pantalla(RUTA_SEGUIMIENTO, "Reporte de Seguimiento")

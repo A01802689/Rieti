@@ -110,4 +110,30 @@ class ReporteUiStateTest {
 
     @Test fun `PE-01-I4 vacio sigue vacio`() =
         assertEquals("", normalizarTelefono(""))
+
+    // ---- Aviso antes de salir del reporte ----
+
+    @Test fun `un reporte vacio no tiene datos capturados`() =
+        assertFalse(ReporteUiState().hayDatosCapturados)
+
+    @Test fun `el nombre y los apellidos precargados no cuentan como datos capturados`() =
+        assertFalse(ReporteUiState(esAnonimo = false, nombre = "Ana", apellidos = "Pérez").hayDatosCapturados)
+
+    @Test fun `responder cualquier pregunta cuenta como dato capturado`() {
+        assertTrue(ReporteUiState(cantidad = CantidadNna.UNO).hayDatosCapturados)
+        assertTrue(ReporteUiState(riesgo = Riesgo.ALTO).hayDatosCapturados)
+    }
+
+    @Test fun `marcar la ubicacion o escribir la direccion cuenta como dato capturado`() {
+        assertTrue(ReporteUiState(latitud = 19.4785, longitud = -99.2396).hayDatosCapturados)
+        assertTrue(ReporteUiState(calle = "Av. Juárez").hayDatosCapturados)
+    }
+
+    @Test fun `la descripcion y el telefono cuentan como datos capturados`() {
+        assertTrue(ReporteUiState(descripcion = "Prueba").hayDatosCapturados)
+        assertTrue(ReporteUiState(telefono = "5512").hayDatosCapturados)
+    }
+
+    @Test fun `un reporte completo tiene datos capturados`() =
+        assertTrue(anonimoCompleto().hayDatosCapturados)
 }

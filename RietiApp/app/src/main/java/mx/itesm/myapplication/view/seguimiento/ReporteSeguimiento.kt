@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import mx.itesm.myapplication.view.Pantalla
@@ -48,7 +49,8 @@ fun ReporteSeguimiento(navController: NavController, vm: ReporteViewModel)
     LaunchedEffect(Unit) { vm.setEsAnonimo(false) }
     PasoReporte(
         titulo = "Reporte con Seguimiento",
-        onVolver = { navController.popBackStack() }
+        onVolver = { navController.popBackStack() },
+        confirmarAlVolver = state.hayDatosCapturados
     ) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Row(
@@ -80,7 +82,8 @@ fun ReporteSeguimiento(navController: NavController, vm: ReporteViewModel)
             OutlinedTextField(
                 value = state.telefono, onValueChange = vm::setTelefono,
                 label = {Text("Número de teléfono*")},
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier = Modifier.fillMaxWidth()
             )
         }

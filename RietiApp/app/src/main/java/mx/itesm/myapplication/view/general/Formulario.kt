@@ -18,6 +18,7 @@ import mx.itesm.myapplication.data.network.models.Actividad
 import mx.itesm.myapplication.data.network.models.CantidadNna
 import mx.itesm.myapplication.data.network.models.RangoEdad
 import mx.itesm.myapplication.data.network.models.Riesgo
+import mx.itesm.myapplication.view.ayuda.AvisoEmergencia
 
 /**
  * Pregunta de opción única: un título y sus opciones como [FilterChip] que saltan de línea
@@ -66,6 +67,8 @@ private fun <T> PreguntaOpcionUnica(
  * 3. Actividad que estaban realizando
  * 4. Nivel de riesgo de la situación
  *
+ * Si el nivel de riesgo elegido es Alto, se muestra un aviso con el botón para llamar al 911
+ *
  * @param cantidad Cantidad elegida, o `null` si no se ha respondido
  * @param edad Rango de edad elegido, o `null` si no se ha respondido
  * @param actividad Actividad elegida, o `null` si no se ha respondido
@@ -99,5 +102,8 @@ fun Formulario(
             Actividad.entries, actividad, { it.etiqueta }, onActividadSeleccionada)
         PreguntaOpcionUnica("¿Se observó alguna situación de riesgo?",
             Riesgo.entries, riesgo, { it.etiqueta }, onRiesgoSeleccionado)
+        if (riesgo == Riesgo.ALTO) {
+            AvisoEmergencia()
+        }
     }
 }

@@ -71,6 +71,18 @@ data class ReporteUiState(
     val envio: EnvioUiState = EnvioUiState.Idle,
     val foto: FotoReporte? = null
 ) {
+    /**
+     * Hay algo capturado por la persona (respuestas, ubicación, descripción, foto o teléfono)
+     *
+     * Sirve para avisar antes de salir del reporte. El nombre y los apellidos no cuentan porque se
+     * precargan desde la sesión
+     */
+    val hayDatosCapturados: Boolean
+        get() = cantidad != null || edad != null || actividad != null || riesgo != null ||
+                municipio.isNotBlank() || colonia.isNotBlank() || calle.isNotBlank() ||
+                latitud != null || longitud != null ||
+                descripcion.isNotBlank() || foto != null || telefono.isNotBlank()
+
     /** Nombre, apellidos y teléfono de 10 dígitos capturados. */
     val contactoValido: Boolean
         get() = nombre.isNotBlank() && apellidos.isNotBlank() && telefono.length == 10

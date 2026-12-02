@@ -1,5 +1,6 @@
 package mx.itesm.myapplication.data.network
 
+import mx.itesm.myapplication.BuildConfig
 import mx.itesm.myapplication.data.network.models.UsuarioResponse
 import okhttp3.JavaNetCookieJar
 import okhttp3.OkHttpClient
@@ -53,10 +54,18 @@ object ApiClient {
     private var retrofit: Retrofit? = null
 
     /**
+     * Si es `true` y la app es de depuración, [apiService] devuelve [ApiDemo], una API falsa con datos de ejemplo
+     * para probar la app sin servidor. En la versión de lanzamiento se ignora
+     */
+    @Volatile
+    var modoDemo: Boolean = false
+
+    /**
      * Instancia singleton del servicio REST [ApiService] generado por Retrofit
      */
     val apiService: ApiService
         get() {
+            if (BuildConfig.DEBUG && modoDemo) return ApiDemo
             if (retrofit == null) {
                 retrofit = Retrofit.Builder()
                     .baseUrl(baseUrl)

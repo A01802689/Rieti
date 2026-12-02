@@ -27,7 +27,11 @@ fun AnonimoUbicacion(navController: NavController, vm: ReporteViewModel) {
     val municipios by vm.municipios.collectAsState()
     LaunchedEffect(Unit) { vm.setEsAnonimo(true) }
 
-    PasoReporte("Reporte Anónimo", onVolver = { navController.popBackStack() }) {
+    PasoReporte(
+        "Reporte Anónimo",
+        onVolver = { navController.popBackStack() },
+        confirmarAlVolver = state.hayDatosCapturados
+    ) {
         Ubicacion(
             municipio = state.municipio,
             colonia = state.colonia,

@@ -1,6 +1,11 @@
 package mx.itesm.myapplication.view.general
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -45,6 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import mx.itesm.myapplication.data.network.ResultadoUbicacion
@@ -59,6 +66,8 @@ import mx.itesm.myapplication.viewModel.MunicipiosUiState
  * @param subtitulo Texto opcional debajo del título
  * @param paso Número del paso actual; si es `null` no se muestra el avance
  * @param totalPasos Total de pasos del flujo; si es `null` no se muestra el avance
+ * @param confirmarAlVolver Si es `true`, al volver (con el botón o con el gesto del sistema) se pide
+ * confirmación antes de salir, para no perder lo capturado
  * @param contenido Contenido del paso. Puede usar `Modifier.weight(1f)` (es un [ColumnScope])
  */
 @Composable
@@ -68,8 +77,19 @@ fun PasoReporte(
     subtitulo: String? = null,
     paso: Int? = null,
     totalPasos: Int? = null,
+    confirmarAlVolver: Boolean = false,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
+    var confirmandoSalida by remember { mutableStateOf(false) }
+    BackHandler(enabled = confirmarAlVolver) { confirmandoSalida = true }
+    val alVolver: () -> Unit = {
+        if (confirmarAlVolver) {
+            confirmandoSalida = true
+        } else {
+            onVolver()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -77,7 +97,7 @@ fun PasoReporte(
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onVolver) {
+            IconButton(onClick = alVolver) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Volver",
@@ -102,13 +122,40 @@ fun PasoReporte(
             )
             Spacer(Modifier.height(16.dp))
         }
-        Text(titulo, style = MaterialTheme.typography.titleLarge)
+        Text(titulo, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         if (subtitulo != null) {
             Text(subtitulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(20.dp))
         contenido()
     }
+
+    if (confirmandoSalida) {
+        DialogoSalirReporte(
+            onSeguirEditando = { confirmandoSalida = false },
+            onSalir = {
+                confirmandoSalida = false
+                onVolver()
+            }
+        )
+    }
+}
+
+/**
+ * Diálogo que pregunta si se quiere salir del reporte y perder lo capturado
+ *
+ * @param onSeguirEditando Se llama al elegir quedarse o al cerrar el diálogo
+ * @param onSalir Se llama al confirmar la salida
+ */
+@Composable
+fun DialogoSalirReporte(onSeguirEditando: () -> Unit, onSalir: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onSeguirEditando,
+        title = { Text("¿Salir del reporte?") },
+        text = { Text("Si sales ahora, se perderá lo que capturaste.") },
+        confirmButton = { TextButton(onClick = onSalir) { Text("Salir") } },
+        dismissButton = { TextButton(onClick = onSeguirEditando) { Text("Seguir editando") } }
+    )
 }
 
 /**
@@ -147,7 +194,7 @@ fun BotonPrincipal(
 /**
  * Diálogo que confirma el envío del reporte y muestra el folio devuelto por el backend
  *
- * No se puede cerrar tocando fuera
+ * No se puede cerrar tocando fuera. Si hay folio, muestra un botón para copiarlo al portapapeles
  *
  * @param folio Folio del reporte, o `null` si el reporte es anónimo
  * @param mensaje Texto del diálogo; por defecto el folio o, sin folio, un agradecimiento
@@ -159,6 +206,7 @@ fun DialogoReporteEnviado(
     mensaje: String = if (folio != null) "Tu folio es: $folio" else "Gracias por tu reporte",
     onAceptar: () -> Unit
 ) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = {},
         title = { Text("Reporte enviado") },
@@ -167,8 +215,20 @@ fun DialogoReporteEnviado(
                 Text(mensaje)
             }
         },
+        dismissButton = if (folio != null) {
+            {
+                TextButton(onClick = { copiarFolio(context, folio) }) { Text("Copiar folio") }
+            }
+        } else null,
         confirmButton = { TextButton(onClick = onAceptar) { Text("Aceptar") } }
     )
+}
+
+/** Copia el [folio] al portapapeles y avisa con un mensaje breve */
+fun copiarFolio(context: Context, folio: String) {
+    val portapapeles = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    portapapeles.setPrimaryClip(ClipData.newPlainText("Folio", folio))
+    Toast.makeText(context, "Folio copiado", Toast.LENGTH_SHORT).show()
 }
 
 /**
